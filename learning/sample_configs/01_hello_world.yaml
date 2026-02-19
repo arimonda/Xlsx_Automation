@@ -1,0 +1,70 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  SAMPLE: Hello World — Your First Automation               ║
+# ║  Creates a simple Excel file with headers, data, formulas  ║
+# ║                                                            ║
+# ║  Run:  python run_keywords.py learning/sample_configs/01_hello_world.yaml
+# ╚══════════════════════════════════════════════════════════════╝
+
+settings:
+  log_file: reports/hello_world_log.txt
+  report_file: reports/hello_world_report.xlsx
+  stop_on_failure: "true"
+
+steps:
+  - keyword: LOG
+    params: ["Starting Hello World automation..."]
+
+  - keyword: OPEN_FILE
+    params: ["output/hello_world.xlsx"]
+    description: "Create a new Excel file"
+
+  # Write headers
+  - keyword: WRITE_ROW
+    params: ["1", "Product", "Quantity", "Price", "Total"]
+    description: "Header row"
+
+  # Style headers (bold, blue background, white text)
+  - keyword: STYLE_CELL
+    params: ["1", "1", "true", "4472C4", "FFFFFF"]
+  - keyword: STYLE_CELL
+    params: ["1", "2", "true", "4472C4", "FFFFFF"]
+  - keyword: STYLE_CELL
+    params: ["1", "3", "true", "4472C4", "FFFFFF"]
+  - keyword: STYLE_CELL
+    params: ["1", "4", "true", "4472C4", "FFFFFF"]
+
+  # Write data rows
+  - keyword: WRITE_ROW
+    params: ["2", "Widget A", "100", "25.50"]
+  - keyword: WRITE_ROW
+    params: ["3", "Widget B", "250", "12.75"]
+  - keyword: WRITE_ROW
+    params: ["4", "Widget C", "50", "99.00"]
+
+  # Add formulas (Total = Quantity * Price)
+  - keyword: ADD_FORMULA
+    params: ["2", "4", "=B2*C2"]
+  - keyword: ADD_FORMULA
+    params: ["3", "4", "=B3*C3"]
+  - keyword: ADD_FORMULA
+    params: ["4", "4", "=B4*C4"]
+
+  # Summary row
+  - keyword: WRITE_CELL
+    params: ["6", "3", "Grand Total:"]
+  - keyword: ADD_FORMULA
+    params: ["6", "4", "=SUM(D2:D4)"]
+  - keyword: STYLE_CELL
+    params: ["6", "3", "true"]
+  - keyword: STYLE_CELL
+    params: ["6", "4", "true"]
+
+  # Auto-size columns
+  - keyword: AUTO_SIZE
+
+  # Save and close
+  - keyword: SAVE_FILE
+  - keyword: CLOSE_FILE
+
+  - keyword: LOG
+    params: ["Done! Check output/hello_world.xlsx"]

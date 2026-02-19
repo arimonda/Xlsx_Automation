@@ -1,0 +1,79 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  SAMPLE: Open a .xlsm / .xlsb, run VBA macros              ║
+# ║                                                            ║
+# ║  Before running: update file_path and macro_name below      ║
+# ║                                                            ║
+# ║  Run:  python run_keywords.py learning/sample_configs/03_run_macro.yaml
+# ╚══════════════════════════════════════════════════════════════╝
+
+settings:
+  log_file: reports/macro_log.txt
+  report_file: reports/macro_report.xlsx
+  stop_on_failure: "true"
+
+popup_rules:
+  - rule_type: security_ok
+    name: handle_macro_security
+
+  - rule_type: enable_editing
+    name: handle_protected_view
+
+  - rule_type: update_links
+    button: "Don't Update"
+    name: skip_links
+
+  - rule_type: save_prompt
+    button: "Save"
+    name: auto_save
+
+  - rule_type: catch_all
+    name: handle_anything
+
+steps:
+  # ── CONFIGURE ──
+  - keyword: SET_VARIABLE
+    params: ["file_path", "C:\\YourPath\\your_app.xlsm"]
+    description: "CHANGE THIS"
+
+  - keyword: SET_VARIABLE
+    params: ["macro_name", "YourMacroName"]
+    description: "CHANGE THIS to the macro you want to run"
+
+  # ── OPEN ──
+  - keyword: OPEN_FILE
+    params: ["${file_path}", "true", "true"]
+    description: "Open with COM mode"
+
+  - keyword: WAIT
+    params: ["5"]
+    description: "Wait for security popups"
+
+  # ── RUN MACRO ──
+  - keyword: LOG
+    params: ["Running macro: ${macro_name}"]
+
+  - keyword: RUN_MACRO
+    params: ["${macro_name}"]
+    description: "Execute the VBA macro"
+
+  - keyword: WAIT
+    params: ["10"]
+    description: "Wait for macro to complete"
+
+  # ── CHECK RESULTS ──
+  - keyword: SELECT_SHEET
+    params: ["Results"]
+    description: "CHANGE to the sheet where results appear"
+
+  - keyword: READ_CELL
+    params: ["1", "1", "result"]
+
+  - keyword: LOG
+    params: ["Macro result: ${result}"]
+
+  # ── SAVE AND CLOSE ──
+  - keyword: SAVE_FILE
+  - keyword: CLOSE_FILE
+
+  - keyword: LOG
+    params: ["Macro execution complete!"]

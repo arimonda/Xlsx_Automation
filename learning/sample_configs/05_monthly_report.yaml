@@ -1,0 +1,92 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  SAMPLE: Monthly Report Generation                         ║
+# ║                                                            ║
+# ║  Business scenario: Open a reporting .xlsb tool, enter     ║
+# ║  the period, run refresh macro, extract results.            ║
+# ║                                                            ║
+# ║  Run:  python run_keywords.py learning/sample_configs/05_monthly_report.yaml
+# ╚══════════════════════════════════════════════════════════════╝
+
+settings:
+  log_file: reports/monthly_log.txt
+  report_file: reports/monthly_execution.xlsx
+  stop_on_failure: "true"
+
+popup_rules:
+  - rule_type: security_ok
+    name: security
+  - rule_type: enable_editing
+    name: protected_view
+  - rule_type: update_links
+    button: "Update"
+    name: update_links
+  - rule_type: catch_all
+    name: fallback
+
+steps:
+  # ── Configuration (change these each month) ──
+  - keyword: SET_VARIABLE
+    params: ["period", "2024-12"]
+    description: "CHANGE THIS each month"
+
+  - keyword: SET_VARIABLE
+    params: ["report_tool", "C:\\Tools\\MonthlyReport.xlsb"]
+    description: "Path to your reporting tool"
+
+  - keyword: SET_VARIABLE
+    params: ["output_dir", "C:\\Reports\\Monthly"]
+
+  # ── Open the reporting tool ──
+  - keyword: OPEN_FILE
+    params: ["${report_tool}", "true", "true"]
+
+  - keyword: WAIT
+    params: ["5"]
+
+  # ── Enter parameters ──
+  - keyword: SELECT_SHEET
+    params: ["Parameters"]
+
+  - keyword: WRITE_CELL
+    params: ["3", "2", "${period}"]
+    description: "Enter the reporting period"
+
+  # ── Refresh data ──
+  - keyword: RUN_MACRO
+    params: ["RefreshAll"]
+    description: "Trigger data refresh"
+
+  - keyword: WAIT
+    params: ["30"]
+    description: "Wait for refresh — adjust based on your data size"
+
+  # ── Extract results ──
+  - keyword: SELECT_SHEET
+    params: ["Summary"]
+
+  - keyword: READ_CELL
+    params: ["5", "3", "revenue"]
+
+  - keyword: READ_CELL
+    params: ["6", "3", "expenses"]
+
+  - keyword: READ_CELL
+    params: ["7", "3", "profit"]
+
+  - keyword: LOG
+    params: ["Period: ${period}"]
+  - keyword: LOG
+    params: ["Revenue:  ${revenue}"]
+  - keyword: LOG
+    params: ["Expenses: ${expenses}"]
+  - keyword: LOG
+    params: ["Profit:   ${profit}"]
+
+  # ── Save output ──
+  - keyword: SAVE_FILE
+    params: ["${output_dir}\\Report_${period}.xlsb"]
+
+  - keyword: CLOSE_FILE
+
+  - keyword: LOG
+    params: ["Monthly report for ${period} complete!"]

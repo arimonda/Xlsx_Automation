@@ -1,0 +1,66 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  SAMPLE: Multi-File Data Consolidation                      ║
+# ║                                                            ║
+# ║  Convert regional .xlsb files to .xlsx, merge them,         ║
+# ║  then generate a formatted summary report.                  ║
+# ║                                                            ║
+# ║  Run:  python run_keywords.py learning/sample_configs/06_data_consolidation.yaml
+# ╚══════════════════════════════════════════════════════════════╝
+
+settings:
+  log_file: reports/consolidation_log.txt
+  report_file: reports/consolidation_execution.xlsx
+  stop_on_failure: "false"
+
+popup_rules:
+  - rule_type: security_ok
+    name: security
+  - rule_type: catch_all
+    name: fallback
+
+steps:
+  # ── Configuration ──
+  - keyword: SET_VARIABLE
+    params: ["data_dir", "C:\\Data\\Regional"]
+
+  - keyword: SET_VARIABLE
+    params: ["output_dir", "C:\\Reports"]
+
+  # ── Step 1: Convert XLSB files to XLSX ──
+  - keyword: LOG
+    params: ["Step 1: Converting XLSB to XLSX..."]
+
+  - keyword: CONVERT_FILE
+    params: ["${data_dir}\\north.xlsb", "${data_dir}\\north.xlsx"]
+
+  - keyword: CONVERT_FILE
+    params: ["${data_dir}\\south.xlsb", "${data_dir}\\south.xlsx"]
+
+  - keyword: CONVERT_FILE
+    params: ["${data_dir}\\east.xlsb", "${data_dir}\\east.xlsx"]
+
+  - keyword: CONVERT_FILE
+    params: ["${data_dir}\\west.xlsb", "${data_dir}\\west.xlsx"]
+
+  # ── Step 2: Merge all files ──
+  - keyword: LOG
+    params: ["Step 2: Merging files..."]
+
+  - keyword: MERGE_FILES
+    params: ["${data_dir}\\north.xlsx",
+             "${data_dir}\\south.xlsx",
+             "${data_dir}\\east.xlsx",
+             "${data_dir}\\west.xlsx",
+             "${output_dir}\\consolidated.xlsx"]
+
+  # ── Step 3: Generate formatted report ──
+  - keyword: LOG
+    params: ["Step 3: Generating report..."]
+
+  - keyword: GENERATE_REPORT
+    params: ["${output_dir}\\consolidated.xlsx",
+             "${output_dir}\\Regional_Summary.xlsx",
+             "Regional Data Consolidation"]
+
+  - keyword: LOG
+    params: ["Consolidation complete! Check ${output_dir}"]

@@ -3,7 +3,7 @@ Example: Excel Reporting
 Demonstrates creating formatted reports from data
 """
 
-from excel_automation import ExcelReporter
+from xl_automation import ExcelReporter
 import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta

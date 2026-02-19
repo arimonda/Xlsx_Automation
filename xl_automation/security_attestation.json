@@ -1,0 +1,60 @@
+{
+  "tool_name": "XL Automation Recorder",
+  "version": "3.0.0",
+  "security_level": "VDI/VM/RDP-safe",
+
+  "apis_used": [
+    "win32com.client (COM Automation — same as VBA macros)",
+    "pywinauto UIAutomation (accessibility API — same as NVDA/JAWS)",
+    "win32gui.GetClassName (read-only window property)",
+    "win32gui.GetWindowText (read-only window property)",
+    "win32gui.IsWindowVisible (read-only window property)",
+    "win32gui.EnumWindows (read-only window enumeration)",
+    "win32gui.GetForegroundWindow (read-only focus query)",
+    "win32api.GetWindowLong (read-only style query)",
+    "win32api.RegisterHotKey (user-initiated hotkey only)",
+    "win32process.GetWindowThreadProcessId (read-only PID query)",
+    "win32api.GetAsyncKeyState(VK_LBUTTON) — mouse button ONLY, PID-scoped, 500ms poll. NOT a keylogger pattern.",
+    "win32api.GetCursorPos (read-only cursor position)",
+    "win32gui.WindowFromPoint (read-only hit test)"
+  ],
+
+  "apis_never_used": [
+    "GetAsyncKeyState for KEYBOARD keys (keylogger signature)",
+    "GetKeyState (keylogger signature)",
+    "GetKeyboardState (keylogger signature)",
+    "SetWindowsHookEx (global hook — malware signature)",
+    "CallNextHookEx (hook chain — malware signature)",
+    "SendMessage to foreign process (cross-process injection)",
+    "PostMessage to foreign process (cross-process injection)",
+    "SendInput (input injection)",
+    "keybd_event (input injection)",
+    "mouse_event (input injection)",
+    "RegisterRawInputDevices (raw input capture)",
+    "GetRawInputData (raw input capture)",
+    "MapVirtualKey / VkKeyScan (keystroke translation)",
+    "pynput (global hooks via ctypes)"
+  ],
+
+  "data_handling": [
+    "All data stays on local machine — ZERO network transmission",
+    "Password fields are masked to '****' before storage",
+    "Audit log written to reports/recorder_audit.log",
+    "Only the target Excel process PID is monitored"
+  ],
+
+  "compatible_with": [
+    "VMware Horizon VDI",
+    "Citrix Virtual Apps/Desktops",
+    "Microsoft RDP / Remote Desktop",
+    "Amazon WorkSpaces",
+    "Azure Virtual Desktop (AVD)",
+    "CrowdStrike Falcon",
+    "SentinelOne Singularity",
+    "Carbon Black",
+    "Windows Defender ATP / Microsoft Defender for Endpoint",
+    "Symantec Endpoint Protection",
+    "McAfee / Trellix",
+    "Sophos Intercept X"
+  ]
+}

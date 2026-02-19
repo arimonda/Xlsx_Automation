@@ -4,3 +4,12 @@ xlrd==2.0.1
 xlwt==1.3.0
 xlutils==2.0.0
 python-dateutil==2.8.2
+pywin32==306
+pyxlsb==1.0.10
+pywinauto==0.6.8
+pyyaml==6.0.1
+# pynput removed — recorder no longer uses global hooks (AV-safe)
+mss==9.0.1
+opencv-python==4.9.0.80
+pytest==8.3.4
+pytest-html==4.1.1

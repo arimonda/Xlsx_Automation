@@ -3,7 +3,7 @@ Quick Start Guide - Excel Automation
 Run this script to see a quick demonstration of capabilities
 """
 
-from excel_automation import ExcelAutomation, ExcelBulkOperations, ExcelReporter
+from xl_automation import ExcelAutomation, ExcelBulkOperations, ExcelReporter
 import pandas as pd
 import os
 

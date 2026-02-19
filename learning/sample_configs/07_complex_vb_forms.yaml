@@ -1,0 +1,120 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  SAMPLE: Complex VB Forms with Fallback Strategies          ║
+# ║                                                            ║
+# ║  Demonstrates handling unidentifiable popups using:          ║
+# ║  - Coordinate clicks (CLICK_AT)                             ║
+# ║  - Image matching (IMAGE_CLICK)                             ║
+# ║  - Raw keystrokes (SEND_KEYS)                               ║
+# ║  - Form auto-fill                                           ║
+# ║                                                            ║
+# ║  Run:  python run_keywords.py learning/sample_configs/07_complex_vb_forms.yaml
+# ╚══════════════════════════════════════════════════════════════╝
+
+settings:
+  log_file: reports/vb_forms_log.txt
+  report_file: reports/vb_forms_report.xlsx
+  stop_on_failure: "false"
+  debug: "true"
+
+popup_rules:
+  # Security popups
+  - rule_type: security_ok
+    name: security
+
+  # Login form with identifiable fields
+  - rule_type: form_fill
+    title_pattern: "Login|Authentication|Sign In"
+    field_values: "Username=automation; Password=Pass123!"
+    button: "OK"
+    name: auto_login
+
+  # VB form with identifiable "Submit" button
+  - rule_type: click_button
+    title_pattern: "Data Entry"
+    button: "Submit"
+    name: click_submit
+
+  # VB form where OK button has NO TEXT — coordinate fallback
+  # Coordinates found using Ctrl+Shift+D during recording
+  - rule_type: click_at
+    title_pattern: "Processing Status"
+    x_offset: 180
+    y_offset: 120
+    name: click_status_ok
+
+  # Another VB form — use image matching
+  # Screenshot captured using --inspect --screenshot
+  # - rule_type: image_click
+  #   title_pattern: "Approval Dialog"
+  #   image_path: "images/approve_btn.png"
+  #   name: click_approve_image
+
+  # Catch everything else
+  - rule_type: catch_all
+    name: fallback
+
+steps:
+  - keyword: SET_VARIABLE
+    params: ["app_path", "C:\\YourPath\\BusinessApp.xlsb"]
+    description: "CHANGE THIS"
+
+  - keyword: OPEN_FILE
+    params: ["${app_path}", "true", "true"]
+
+  - keyword: WAIT
+    params: ["5"]
+    description: "Login popup auto-handled by form_fill rule"
+
+  - keyword: LOG
+    params: ["Application opened, login handled"]
+
+  # ── Trigger a macro that shows a VB form ──
+  - keyword: RUN_MACRO
+    params: ["ShowDataEntry"]
+
+  - keyword: WAIT
+    params: ["3"]
+    description: "'Data Entry' popup auto-handled by click_button rule"
+
+  # ── Process that shows unidentifiable popup ──
+  - keyword: RUN_MACRO
+    params: ["RunProcessing"]
+
+  - keyword: WAIT
+    params: ["10"]
+    description: "'Processing Status' popup auto-handled by click_at rule"
+
+  # ── If a popup isn't handled by rules, use steps: ──
+
+  # Option A: Send Enter key (clicks the default/focused button)
+  - keyword: POPUP_SEND_KEYS
+    params: ["{ENTER}"]
+    description: "Press Enter on any focused dialog"
+
+  # Option B: Send Tab + Enter to navigate to a specific button
+  # - keyword: POPUP_SEND_KEYS
+  #   params: ["{TAB}{TAB}{ENTER}"]
+  #   description: "Tab to third control and press Enter"
+
+  # Option C: Use Alt+key shortcut
+  # - keyword: POPUP_SEND_KEYS
+  #   params: ["%y"]
+  #   description: "Alt+Y for Yes"
+
+  # Option D: Direct coordinate click
+  # - keyword: CLICK_AT
+  #   params: ["150", "85", "Unknown Dialog"]
+
+  # ── Debug: inspect what's visible right now ──
+  - keyword: INSPECT_POPUP
+    description: "Dump all dialog controls to log"
+
+  - keyword: SCREENSHOT
+    params: ["debug_vb_forms"]
+    description: "Save screenshots for analysis"
+
+  - keyword: SAVE_FILE
+  - keyword: CLOSE_FILE
+
+  - keyword: LOG
+    params: ["VB forms automation complete!"]

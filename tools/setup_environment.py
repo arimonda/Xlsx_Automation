@@ -82,7 +82,7 @@ def test_basic_functionality():
     print("\nTesting basic functionality...")
     
     try:
-        from excel_automation import ExcelAutomation
+        from xl_automation import ExcelAutomation
         
         # Create a test file
         test_file = "_test_setup.xlsx"
@@ -143,7 +143,7 @@ def display_next_steps():
     print("   Open README.md for full documentation")
     
     print("\n5. Import in Your Code:")
-    print("   from excel_automation import ExcelAutomation")
+    print("   from xl_automation import ExcelAutomation")
     
     print("\n" + "=" * 60)
 

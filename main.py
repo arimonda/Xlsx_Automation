@@ -1,31 +1,40 @@
 """
 Main script for Excel Automation
 Provides a simple command-line interface for common operations
+Supports .xlsx, .xls, and .xlsb formats
 """
 
 import sys
 import os
-from excel_automation import ExcelAutomation, ExcelBulkOperations, ExcelReporter
+from xl_automation import (
+    ExcelAutomation, ExcelCOMAutomation, ExcelBulkOperations, ExcelReporter,
+    _HAS_WIN32COM, _HAS_PYXLSB
+)
 import pandas as pd
 
 
 def print_menu():
     """Display main menu"""
     print("\n" + "=" * 60)
-    print("Excel Automation Tool")
+    print("Excel Automation Tool  (xlsx / xls / xlsb)")
     print("=" * 60)
+    com_status = "YES" if _HAS_WIN32COM else "NO (pip install pywin32)"
+    print(f"  COM/XLSB write support: {com_status}")
     print("\n1.  Create New Excel File")
-    print("2.  Read Excel File")
-    print("3.  Modify Existing File")
+    print("2.  Read Excel File (.xlsx/.xls/.xlsb)")
+    print("3.  Modify Existing File (.xlsx/.xls/.xlsb)")
     print("4.  Merge Multiple Files")
     print("5.  Split File by Column")
     print("6.  Convert XLS to XLSX")
     print("7.  Convert Excel to CSV")
     print("8.  Find and Replace")
     print("9.  Generate Report")
-    print("10. Run Example: Basic Operations")
-    print("11. Run Example: Bulk Operations")
-    print("12. Run Example: Reporting")
+    print("10. Convert XLSB to XLSX")
+    print("11. Run Keyword Config (no coding needed!)")
+    print("12. Record Excel Actions (record & replay!)")
+    print("13. Run Example: Basic Operations")
+    print("14. Run Example: Bulk Operations")
+    print("15. Run Example: Reporting")
     print("0.  Exit")
     print("\n" + "=" * 60)
 
@@ -33,9 +42,9 @@ def print_menu():
 def create_new_file():
     """Create a new Excel file with user input"""
     print("\n--- Create New Excel File ---")
-    filename = input("Enter filename (e.g., myfile.xlsx): ").strip()
+    filename = input("Enter filename (e.g., myfile.xlsx or myfile.xlsb): ").strip()
     
-    if not filename.endswith(('.xlsx', '.xls')):
+    if not filename.endswith(('.xlsx', '.xls', '.xlsb', '.xlsm')):
         filename += '.xlsx'
     
     excel = ExcelAutomation(filename)
@@ -60,7 +69,7 @@ def create_new_file():
     excel.write_row(1, headers)
     
     # Apply header styling
-    if filename.endswith('.xlsx'):
+    if filename.endswith(('.xlsx', '.xlsb', '.xlsm')):
         for col in range(1, num_cols + 1):
             excel.apply_style_xlsx(1, col, bold=True, bg_color='4472C4', font_color='FFFFFF')
     
@@ -74,10 +83,12 @@ def create_new_file():
             row_data = row_data[:num_cols] + [''] * (num_cols - len(row_data))
             excel.write_row(row_idx, row_data)
     
-    if filename.endswith('.xlsx'):
+    if filename.endswith(('.xlsx', '.xlsb', '.xlsm')):
         excel.auto_size_columns()
     
     excel.save_workbook()
+    if hasattr(excel, 'close'):
+        excel.close()
     print(f"\n✓ Created {filename} successfully!")
 
 
@@ -91,7 +102,7 @@ def read_file():
         return
     
     try:
-        df = pd.read_excel(filename)
+        df = ExcelBulkOperations._read_any_excel(filename)
         print(f"\n✓ Successfully read {filename}")
         print(f"\nDimensions: {df.shape[0]} rows × {df.shape[1]} columns")
         print("\nFirst 10 rows:")
@@ -151,8 +162,8 @@ def modify_file():
         excel.write_data(row, col, value)
     
     elif choice == '4':
-        if not filename.endswith('.xlsx'):
-            print("Formulas are only supported for .xlsx files!")
+        if not filename.endswith(('.xlsx', '.xlsb', '.xlsm')):
+            print("Formulas are only supported for .xlsx/.xlsb/.xlsm files!")
             return
         row = int(input("Enter row number: "))
         col = int(input("Enter column number: "))
@@ -160,6 +171,8 @@ def modify_file():
         excel.add_formula(row, col, formula)
     
     excel.save_workbook()
+    if hasattr(excel, 'close'):
+        excel.close()
     print(f"\n✓ Modified {filename} successfully!")
 
 
@@ -203,7 +216,7 @@ def split_file():
         return
     
     # Show columns
-    df = pd.read_excel(filename)
+    df = ExcelBulkOperations._read_any_excel(filename)
     print(f"\nAvailable columns: {', '.join(df.columns)}")
     
     column_name = input("Enter column name to split by: ").strip()
@@ -307,13 +320,89 @@ def generate_report():
     include_summary = include_summary != 'n'
     
     try:
-        df = pd.read_excel(filename)
+        df = ExcelBulkOperations._read_any_excel(filename)
         reporter = ExcelReporter(output_path)
         reporter.create_report(df, title=title, include_summary=include_summary)
         reporter.save_report()
         print(f"\n✓ Report generated successfully: {output_path}!")
     except Exception as e:
         print(f"Error generating report: {e}")
+
+
+def run_keyword_config():
+    """Run a keyword-driven config file"""
+    print("\n--- Run Keyword Config (No Coding Needed!) ---")
+    print("Config can be a .yaml or .xlsx file.")
+    print("Templates: templates/sample_config.yaml or templates/sample_config.xlsx")
+    config_path = input("\nEnter config file path: ").strip()
+
+    if not config_path:
+        print("No file provided.")
+        return
+
+    if not os.path.exists(config_path):
+        print(f"Error: File '{config_path}' not found!")
+        return
+
+    try:
+        from xl_automation.keyword_engine import KeywordEngine, load_config
+        config = load_config(config_path)
+        engine = KeywordEngine(config)
+        results = engine.run()
+        engine.cleanup()
+
+        passed = sum(1 for r in results if r["status"] == "PASS")
+        failed = sum(1 for r in results if r["status"] == "FAIL")
+        print(f"\nResults: {passed} passed, {failed} failed")
+    except Exception as e:
+        print(f"Error: {e}")
+
+
+def record_excel_actions():
+    """Record user actions in Excel and export as a keyword config."""
+    print("\n--- Record Excel Actions (Record & Replay) ---")
+    print("This will open Excel and capture everything you do.")
+    print("Press Ctrl+Shift+Q in Excel to stop recording.\n")
+
+    output_path = input("Output config file (e.g., recording.yaml or recording.xlsx): ").strip()
+    if not output_path:
+        output_path = "recording.yaml"
+
+    file_path = input("Open a file when recording starts? (path or Enter to skip): ").strip()
+    if file_path and not os.path.exists(file_path):
+        print(f"Warning: File '{file_path}' not found. Starting with empty Excel.")
+        file_path = None
+    if not file_path:
+        file_path = None
+
+    try:
+        from xl_automation.recorder import run_recorder
+        run_recorder(output_path, file_path)
+    except ImportError as e:
+        print(f"Error: {e}")
+        print("Install missing dependencies: pip install pywin32 pywinauto")
+    except Exception as e:
+        print(f"Error: {e}")
+
+
+def convert_xlsb_to_xlsx():
+    """Convert XLSB to XLSX"""
+    print("\n--- Convert XLSB to XLSX ---")
+    xlsb_path = input("Enter .xlsb file path: ").strip()
+    
+    if not os.path.exists(xlsb_path):
+        print(f"Error: File '{xlsb_path}' not found!")
+        return
+    
+    xlsx_path = input("Enter output .xlsx path (or press Enter for auto): ").strip()
+    if not xlsx_path:
+        xlsx_path = None
+    
+    try:
+        ExcelBulkOperations.convert_xlsb_to_xlsx(xlsb_path, xlsx_path)
+        print("\n✓ Conversion successful!")
+    except Exception as e:
+        print(f"Error converting file: {e}")
 
 
 def run_examples():
@@ -363,11 +452,17 @@ def main():
         elif choice == '9':
             generate_report()
         elif choice == '10':
-            os.system('python example_basic_operations.py')
+            convert_xlsb_to_xlsx()
         elif choice == '11':
-            os.system('python example_bulk_operations.py')
+            run_keyword_config()
         elif choice == '12':
-            os.system('python example_reporting.py')
+            record_excel_actions()
+        elif choice == '13':
+            os.system('python examples/basic_operations.py')
+        elif choice == '14':
+            os.system('python examples/bulk_operations.py')
+        elif choice == '15':
+            os.system('python examples/reporting.py')
         else:
             print("\nInvalid choice! Please try again.")
         

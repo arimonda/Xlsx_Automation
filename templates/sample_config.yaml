@@ -1,0 +1,255 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  KEYWORD-DRIVEN EXCEL AUTOMATION CONFIG                        ║
+# ║  Edit this file — no Python coding needed!                     ║
+# ║  Run:  python run_keywords.py templates/sample_config.yaml     ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+
+# ── SETTINGS ──────────────────────────────────────────────────────
+settings:
+  log_file: "reports/run_log.txt"       # Where to save the log
+  report_file: "reports/run_report.html" # Execution report  (.html or .xlsx)
+  report_format: "html"                 # "html" (rich w/ screenshots), "xlsx", or "both"
+  stop_on_failure: "true"               # Stop on first failure? true / false
+  debug: "false"                        # Extra-verbose logging? true / false
+
+  # ── Evidence & Retry ──────────────────────────────────────────
+  screenshot_on_failure: "true"         # Auto-capture screen on FAIL (true / false)
+  screenshot_on_pass: "false"           # Capture on PASS too? (true / false)
+  screenshot_dir: "reports/screenshots" # Where to store screenshots
+  retry_count: "0"                      # Global retry count (0 = no retry)
+  retry_delay: "3"                      # Seconds between retries
+
+  # ── Video Recording (optional) ────────────────────────────────
+  # "disabled" — no recording (default)
+  # "on_failure" — keep rolling buffer, save clip on failure
+  # "full" — record entire execution to .avi
+  video: "disabled"
+  video_dir: "reports/videos"
+  video_fps: "5"                        # Frames per second
+  video_buffer_secs: "30"               # Rolling buffer for on_failure mode
+
+
+# ── POPUP RULES ───────────────────────────────────────────────────
+# These run in the background while the file is open.
+# The handler auto-clicks / fills / selects whenever a matching dialog appears.
+#
+# rule_type options:
+#   security_ok      →  clicks OK / Yes / Enable Content on security dialogs
+#   enable_editing   →  clicks "Enable Editing" (Protected View)
+#   update_links     →  handles "Update Links?" prompt
+#   readonly_edit    →  clicks "Edit" on read-only prompts
+#   save_prompt      →  handles "Save changes?" prompt
+#   click_button     →  clicks one specific button on a dialog matching title
+#   form_fill        →  fills fields then clicks submit
+#   catch_all        →  fallback: clicks OK / Yes / Close on any dialog
+popup_rules:
+
+  - rule_type: security_ok
+    name: handle_security
+
+  - rule_type: enable_editing
+    name: handle_protected_view
+
+  - rule_type: update_links
+    button: "Don't Update"
+    name: handle_links
+
+  - rule_type: readonly_edit
+    name: handle_readonly
+
+  - rule_type: save_prompt
+    button: "Don't Save"
+    name: handle_save_prompt
+
+  # Example: a login form that pops up when opening the file
+  # - rule_type: form_fill
+  #   title_pattern: "Login"
+  #   field_values: "Username=admin; Password=secret123"
+  #   button: "OK"
+  #   name: handle_login_form
+
+  # Example: click a specific button on a known dialog
+  # - rule_type: click_button
+  #   title_pattern: "Compatibility Checker"
+  #   button: "Continue"
+  #   name: handle_compat
+
+  - rule_type: catch_all
+    name: handle_anything_else
+
+
+# ── STEPS ─────────────────────────────────────────────────────────
+# Each step has:
+#   keyword      — the action to perform
+#   params       — list of parameters
+#   description  — (optional) human-readable note
+#   assert       — (optional) validate the step result
+#   retry        — (optional) per-step retry count (overrides global)
+#
+# Available keywords:
+#   OPEN_FILE, SAVE_FILE, CLOSE_FILE, CONVERT_FILE
+#   SELECT_SHEET, CREATE_SHEET, DELETE_SHEET, LIST_SHEETS
+#   READ_CELL, WRITE_CELL, READ_RANGE, WRITE_ROW, WRITE_COLUMN
+#   ADD_FORMULA, STYLE_CELL, AUTO_SIZE
+#   MERGE_FILES, SPLIT_FILE, FIND_REPLACE, TO_CSV
+#   GENERATE_REPORT
+#   POPUP_CLICK, POPUP_FILL, POPUP_SELECT, POPUP_CHECK, POPUP_UNCHECK, POPUP_SEND_KEYS
+#   SET_VARIABLE, LOG, WAIT, RUN_MACRO
+#   ASSERT, TAKE_SCREENSHOT
+#
+# ── Assertion expressions ─────────────────────────────────────────
+#   equals:<value>         — exact match
+#   not_empty              — value is not None / blank
+#   contains:<text>        — substring match
+#   not_contains:<text>    — substring must NOT be present
+#   greater_than:<number>  — numeric comparison
+#   less_than:<number>     — numeric comparison
+#   matches:<regex>        — regular-expression match
+#   true / false           — truthy / falsy check
+#
+# Use ${variable_name} to reference stored variables.
+steps:
+
+  # ── Open the file ──────────────────────────────────
+  - keyword: OPEN_FILE
+    params: ["data.xlsb", "true"]
+    #         ↑ file path   ↑ visible (true/false)
+    description: "Open the .xlsb file with Excel visible"
+
+  # ── Navigate to a sheet ────────────────────────────
+  - keyword: SELECT_SHEET
+    params: ["0"]
+    #         ↑ sheet index (0-based) or sheet name
+    description: "Select the first sheet"
+
+  # ── Read a cell and store in a variable ─────────────
+  - keyword: READ_CELL
+    params: ["1", "1", "header_value"]
+    #         ↑row  ↑col  ↑ variable name
+    assert: "not_empty"
+    description: "Read cell A1 and store in ${header_value}"
+
+  # ── Log the value ───────────────────────────────────
+  - keyword: LOG
+    params: ["Cell A1 contains: ${header_value}"]
+    description: "Print the value we just read"
+
+  # ── Write data to cells ─────────────────────────────
+  - keyword: WRITE_CELL
+    params: ["2", "1", "Hello World"]
+    #         ↑row ↑col  ↑ value
+    retry: 2
+    description: "Write 'Hello World' to cell A1 row 2 (retry up to 2x)"
+
+  # ── Write an entire row ─────────────────────────────
+  - keyword: WRITE_ROW
+    params: ["3", "Name", "Age", "City"]
+    #         ↑row  ↑val1   ↑val2  ↑val3
+    description: "Write header row at row 3"
+
+  - keyword: WRITE_ROW
+    params: ["4", "Alice", "28", "New York"]
+    description: "Write data row"
+
+  # ── Add a formula ───────────────────────────────────
+  - keyword: ADD_FORMULA
+    params: ["5", "2", "=SUM(B3:B4)"]
+    description: "Add SUM formula at B5"
+
+  # ── Style a cell ────────────────────────────────────
+  - keyword: STYLE_CELL
+    params: ["3", "1", "true", "4472C4", "FFFFFF"]
+    #         ↑row ↑col  ↑bold  ↑bg_color ↑font_color
+    description: "Style header: bold, blue background, white text"
+
+  - keyword: STYLE_CELL
+    params: ["3", "2", "true", "4472C4", "FFFFFF"]
+    description: "Style header col 2"
+
+  - keyword: STYLE_CELL
+    params: ["3", "3", "true", "4472C4", "FFFFFF"]
+    description: "Style header col 3"
+
+  # ── Auto-size columns ──────────────────────────────
+  - keyword: AUTO_SIZE
+    params: []
+    description: "Resize columns to fit content"
+
+  # ── Save ────────────────────────────────────────────
+  - keyword: SAVE_FILE
+    params: []
+    description: "Save the workbook"
+
+  # ── Close ───────────────────────────────────────────
+  - keyword: CLOSE_FILE
+    params: []
+    description: "Close the workbook and quit Excel"
+
+
+  # ── More examples (uncomment to use) ─────────────────
+  #
+  # ── Assertions ──────────────────────────────────────
+  # Inline assertion (on any step that returns a value):
+  # - keyword: READ_CELL
+  #   params: ["5", "2", "total"]
+  #   assert: "greater_than:1000"
+  #   description: "Read B5 and verify it's > 1000"
+  #
+  # Explicit ASSERT keyword (checks a stored variable):
+  # - keyword: ASSERT
+  #   params: ["header_value", "equals:Revenue"]
+  #   description: "Verify header is 'Revenue'"
+  #
+  # ── Take a screenshot mid-run ──────────────────────
+  # - keyword: TAKE_SCREENSHOT
+  #   params: ["after_write"]
+  #   description: "Capture evidence after writing data"
+  #
+  # ── Retry per step ─────────────────────────────────
+  # - keyword: RUN_MACRO
+  #   params: ["RefreshData"]
+  #   retry: 3
+  #   description: "Run macro with 3 retries if it fails"
+  #
+  # ── Read a range ───────────────────────────────────
+  # - keyword: READ_RANGE
+  #   params: ["1", "1", "10", "5", "my_data"]
+  #   assert: "not_empty"
+  #   description: "Read rows 1-10, cols 1-5 into ${my_data}"
+  #
+  # Create a new sheet:
+  # - keyword: CREATE_SHEET
+  #   params: ["Summary"]
+  #   description: "Add a new sheet named Summary"
+  #
+  # Merge multiple files:
+  # - keyword: MERGE_FILES
+  #   params: ["file1.xlsx", "file2.xlsx", "file3.xlsx", "merged_output.xlsx"]
+  #   description: "Merge three files into one"
+  #
+  # Convert to CSV:
+  # - keyword: TO_CSV
+  #   params: ["data.xlsb", "data.csv"]
+  #   description: "Export to CSV"
+  #
+  # Generate report:
+  # - keyword: GENERATE_REPORT
+  #   params: ["data.xlsx", "report.xlsx", "Monthly Sales Report"]
+  #   description: "Create a formatted report"
+  #
+  # Run a VBA macro:
+  # - keyword: RUN_MACRO
+  #   params: ["Sheet1.MyMacro"]
+  #   description: "Execute VBA macro"
+  #
+  # Use variables:
+  # - keyword: SET_VARIABLE
+  #   params: ["today", "2026-02-19"]
+  # - keyword: LOG
+  #   params: ["Today is ${today}"]
+  #
+  # Wait for something:
+  # - keyword: WAIT
+  #   params: ["3"]
+  #   description: "Pause for 3 seconds"

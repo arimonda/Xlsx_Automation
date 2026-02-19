@@ -1,0 +1,84 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  SAMPLE: Open a .xlsb file, read data, write results       ║
+# ║                                                            ║
+# ║  Before running: update the file_path variable below        ║
+# ║                                                            ║
+# ║  Run:  python run_keywords.py learning/sample_configs/02_xlsb_read_write.yaml
+# ╚══════════════════════════════════════════════════════════════╝
+
+settings:
+  log_file: reports/xlsb_rw_log.txt
+  report_file: reports/xlsb_rw_report.xlsx
+  stop_on_failure: "true"
+
+popup_rules:
+  - rule_type: security_ok
+    name: handle_security_dialogs
+
+  - rule_type: enable_editing
+    name: handle_protected_view
+
+  - rule_type: update_links
+    button: "Don't Update"
+    name: skip_link_updates
+
+  - rule_type: catch_all
+    name: handle_any_other_popup
+
+steps:
+  # ── CONFIGURE THESE ──
+  - keyword: SET_VARIABLE
+    params: ["file_path", "C:\\YourPath\\your_file.xlsb"]
+    description: "CHANGE THIS to your .xlsb file path"
+
+  - keyword: SET_VARIABLE
+    params: ["sheet", "Sheet1"]
+    description: "CHANGE THIS to your sheet name"
+
+  # ── OPEN ──
+  - keyword: OPEN_FILE
+    params: ["${file_path}", "true", "true"]
+    description: "Open XLSB with COM mode, visible"
+
+  - keyword: WAIT
+    params: ["3"]
+    description: "Let security popups get handled"
+
+  # ── READ DATA ──
+  - keyword: SELECT_SHEET
+    params: ["${sheet}"]
+
+  - keyword: LIST_SHEETS
+    description: "Show all available sheets"
+
+  - keyword: READ_CELL
+    params: ["1", "1", "first_cell"]
+    description: "Read cell A1"
+
+  - keyword: READ_CELL
+    params: ["2", "1", "second_cell"]
+    description: "Read cell A2"
+
+  - keyword: LOG
+    params: ["Cell A1 = ${first_cell}"]
+
+  - keyword: LOG
+    params: ["Cell A2 = ${second_cell}"]
+
+  # ── WRITE DATA ──
+  - keyword: WRITE_CELL
+    params: ["1", "10", "Added by automation"]
+    description: "Write to column J, row 1"
+
+  - keyword: WRITE_CELL
+    params: ["2", "10", "Timestamp: 2024-12-15"]
+
+  # ── SAVE AND CLOSE ──
+  - keyword: SAVE_FILE
+    description: "Save changes"
+
+  - keyword: CLOSE_FILE
+    description: "Close the workbook"
+
+  - keyword: LOG
+    params: ["XLSB read/write complete!"]

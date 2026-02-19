@@ -1,0 +1,127 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  SAMPLE: Comprehensive popup handling demonstration         ║
+# ║                                                            ║
+# ║  Shows every type of popup rule and fallback strategy       ║
+# ║                                                            ║
+# ║  Run:  python run_keywords.py learning/sample_configs/04_popup_handling.yaml
+# ╚══════════════════════════════════════════════════════════════╝
+
+settings:
+  log_file: reports/popup_demo_log.txt
+  report_file: reports/popup_demo_report.xlsx
+  stop_on_failure: "false"
+  debug: "true"
+
+popup_rules:
+  # ── Layer 1: Known popup types (automatic handling) ──
+
+  # Security dialogs: auto-click OK / Yes / Enable Content
+  - rule_type: security_ok
+    name: handle_security
+
+  # Protected View bar: auto-click "Enable Editing"
+  - rule_type: enable_editing
+    name: handle_protected_view
+
+  # "Update links?" dialog: click "Don't Update"
+  - rule_type: update_links
+    button: "Don't Update"
+    name: skip_links
+
+  # "Read-Only" prompt: click "Edit"
+  - rule_type: readonly_edit
+    name: handle_readonly
+
+  # "Save changes?" prompt: click "Save"
+  - rule_type: save_prompt
+    button: "Save"
+    name: auto_save
+
+  # ── Layer 2: Custom identifiable dialogs ──
+
+  # Click a specific button on a known dialog
+  - rule_type: click_button
+    title_pattern: "Confirmation"
+    button: "Proceed"
+    name: click_proceed
+
+  # Fill a form and submit
+  - rule_type: form_fill
+    title_pattern: "Login"
+    field_values: "Username=admin; Password=secret123"
+    button: "OK"
+    name: auto_login
+
+  # ── Layer 3: Coordinate fallback for unidentifiable controls ──
+
+  # Click at fixed offset from dialog corner
+  # (Use Ctrl+Shift+D during recording to find coordinates)
+  - rule_type: click_at
+    title_pattern: "Custom VB Form"
+    x_offset: 200
+    y_offset: 150
+    name: click_vb_ok
+
+  # ── Layer 4: Image-based matching ──
+
+  # Match a reference screenshot to find and click a button
+  # (Capture screenshot first with: python run_keywords.py --inspect --excel --screenshot)
+  # - rule_type: image_click
+  #   title_pattern: "Owner-Draw Dialog"
+  #   image_path: "debug_screenshots/submit_btn.png"
+  #   name: click_submit_image
+
+  # ── Last resort: catch anything else ──
+  - rule_type: catch_all
+    name: fallback
+
+steps:
+  - keyword: SET_VARIABLE
+    params: ["file_path", "C:\\YourPath\\your_file.xlsb"]
+    description: "CHANGE THIS"
+
+  - keyword: OPEN_FILE
+    params: ["${file_path}", "true", "true"]
+
+  - keyword: WAIT
+    params: ["5"]
+    description: "Popup rules handle dialogs in the background"
+
+  # ── If you need to handle popups as explicit steps instead: ──
+
+  # Wait for a specific popup before continuing
+  # - keyword: WAIT_POPUP
+  #   params: ["Enter Password", "30"]
+  #   description: "Wait up to 30s for password dialog"
+
+  # Click a button directly
+  # - keyword: POPUP_CLICK
+  #   params: ["OK"]
+
+  # Fill a field directly
+  # - keyword: POPUP_FILL
+  #   params: ["Username", "admin"]
+
+  # Send raw keystrokes (last resort)
+  # - keyword: POPUP_SEND_KEYS
+  #   params: ["{ENTER}"]
+
+  # Click at coordinates directly
+  # - keyword: CLICK_AT
+  #   params: ["150", "85", "Dialog Title"]
+
+  # ── Debug tools ──
+
+  # Take screenshots of all dialogs
+  - keyword: SCREENSHOT
+    params: ["debug_output"]
+    description: "Save dialog screenshots for debugging"
+
+  # Dump all dialog control info to the log
+  - keyword: INSPECT_POPUP
+    description: "Print all visible dialog controls"
+
+  - keyword: CLOSE_FILE
+
+  - keyword: LOG
+    params: ["Popup handling demo complete!"]

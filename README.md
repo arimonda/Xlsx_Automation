@@ -1,352 +1,194 @@
-# Excel Automation with Python
+# Excel Automation Framework
 
-A comprehensive Python solution for automating Excel operations, supporting both `.xls` (Excel 97-2003) and `.xlsx` (Excel 2007+) formats.
+A professional Python framework for automating Excel business applications.
+Supports `.xlsx`, `.xls`, `.xlsb`, and `.xlsm` files with keyword-driven
+configs, COM popup handling, and record-and-replay.
+
+---
 
 ## Features
 
-- **Basic Operations**: Read, write, and modify Excel files
-- **Bulk Operations**: Merge, split, convert, and batch process multiple files
-- **Report Generation**: Create formatted reports with styling and formulas
-- **Support for Multiple Formats**: Works with both `.xls` and `.xlsx` files
-- **Advanced Styling**: Apply fonts, colors, borders, and formatting (for `.xlsx`)
-- **Formula Support**: Add Excel formulas to cells
-- **Multi-Sheet Management**: Create, delete, and manage multiple sheets
+| Feature | Description |
+|---|---|
+| **Keyword-Driven** | Automate Excel with config files — no coding needed |
+| **Record & Replay** | Record manual actions, replay them unattended |
+| **XLSB/XLSM Support** | Full COM automation for binary and macro-enabled workbooks |
+| **Popup Handling** | Auto-click security dialogs, fill VB forms, handle decisions |
+| **Fallback Strategies** | Coordinate clicks, image matching, SendKeys for unidentifiable controls |
+| **Bulk Operations** | Merge, split, convert, find-replace across files |
+| **Report Generation** | Create formatted reports with styling and formulas |
 
-## Installation
+---
 
-1. Install Python 3.8 or higher
+## Project Structure
 
-2. Install required packages:
+```
+Xlsx_Automation/
+├── main.py                          # Interactive CLI menu
+├── run_keywords.py                  # Keyword runner & recorder CLI
+├── requirements.txt                 # Python dependencies
+│
+├── xl_automation/                  # Core library package
+│   ├── __init__.py                  # Public API exports
+│   ├── core.py                      # ExcelAutomation, BulkOps, Reporter
+│   ├── popup_handler.py             # Background popup detection & actions
+│   ├── keyword_engine.py            # Keyword config parser & executor
+│   ├── recorder.py                  # Excel action recorder
+│   └── inspector.py                 # Live dialog inspector
+│
+├── examples/                         # Example scripts
+│   ├── basic_operations.py
+│   ├── bulk_operations.py
+│   ├── reporting.py
+│   ├── popup_handling.py
+│   └── quick_start.py
+│
+├── tools/                            # Utility scripts
+│   ├── setup_environment.py         # Install & verify dependencies
+│   └── create_template_config.py    # Generate sample config files
+│
+├── templates/                        # Config file templates
+│   ├── sample_config.yaml
+│   └── sample_config.xlsx
+│
+├── learning/                         # Tutorials & sample configs
+│   ├── README.md                    # Learning guide index
+│   ├── 01_getting_started.md
+│   ├── 02_keyword_reference.md
+│   ├── 03_xlsb_xlsm_basics.md
+│   ├── 04_popup_handling.md
+│   ├── 05_recording_and_replay.md
+│   ├── 06_business_scenarios.md
+│   ├── 07_troubleshooting.md
+│   └── sample_configs/              # Ready-to-run YAML configs
+│
+├── input/                            # Place input files here
+├── output/                           # Generated output files
+└── reports/                          # Execution reports
+```
+
+---
+
+## Quick Start
+
+### 1. Install
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Quick Start
+Or use the setup tool:
 
-### Basic Usage
+```bash
+python tools/setup_environment.py
+```
+
+### 2. Run (pick one)
+
+**Interactive menu:**
+```bash
+python main.py
+```
+
+**Keyword config (no coding):**
+```bash
+python run_keywords.py templates/sample_config.yaml
+```
+
+**Record & replay:**
+```bash
+python run_keywords.py --record my_recording.yaml --file data.xlsb
+# Do your work in Excel, press Ctrl+Shift+Q to stop
+python run_keywords.py my_recording.yaml
+```
+
+### 3. Import in Python
 
 ```python
-from excel_automation import ExcelAutomation
+from xl_automation import ExcelAutomation
 
-# Create a new Excel file
-excel = ExcelAutomation("my_data.xlsx")
+excel = ExcelAutomation("data.xlsx")
 excel.load_workbook()
 excel.select_sheet(sheet_index=0)
-
-# Write data
-excel.write_data(1, 1, "Hello, Excel!")
-excel.write_row(2, ["Name", "Age", "City"])
-excel.write_row(3, ["John Doe", 30, "New York"])
-
-# Apply styling
-excel.apply_style_xlsx(1, 1, bold=True, font_size=14, bg_color='4472C4')
-
-# Save the file
+excel.write_data(1, 1, "Hello")
 excel.save_workbook()
 ```
 
-### Read Data
+---
 
-```python
-# Read from existing file
-excel = ExcelAutomation("my_data.xlsx")
-excel.load_workbook()
-excel.select_sheet(sheet_index=0)
-
-# Read single cell
-value = excel.read_data(1, 1)
-
-# Read range
-data = excel.read_range(1, 1, 5, 3)
-```
-
-### Bulk Operations
-
-```python
-from excel_automation import ExcelBulkOperations
-
-# Merge multiple files
-ExcelBulkOperations.merge_excel_files(
-    file_paths=['file1.xlsx', 'file2.xlsx', 'file3.xlsx'],
-    output_path='merged.xlsx'
-)
-
-# Split file by column
-ExcelBulkOperations.split_excel_by_column(
-    file_path='employees.xlsx',
-    column_name='Department',
-    output_dir='split_files'
-)
-
-# Convert formats
-ExcelBulkOperations.convert_xls_to_xlsx('old_file.xls', 'new_file.xlsx')
-ExcelBulkOperations.excel_to_csv('data.xlsx', 'data.csv')
-
-# Find and replace
-ExcelBulkOperations.find_and_replace(
-    file_path='data.xlsx',
-    find_value='old_value',
-    replace_value='new_value'
-)
-```
-
-### Report Generation
-
-```python
-from excel_automation import ExcelReporter
-import pandas as pd
-
-# Create sample data
-data = pd.DataFrame({
-    'Product': ['A', 'B', 'C'],
-    'Sales': [1000, 1500, 1200],
-    'Profit': [200, 300, 250]
-})
-
-# Generate formatted report
-reporter = ExcelReporter('report.xlsx')
-reporter.create_report(
-    data=data,
-    title='Monthly Sales Report',
-    include_summary=True
-)
-reporter.save_report()
-```
-
-## Examples
-
-The project includes comprehensive examples:
-
-1. **example_basic_operations.py** - Basic read/write operations
-   - Creating and writing to Excel files
-   - Reading data from files
-   - Working with multiple sheets
-   - Modifying existing files
-   - Styling cells and formatting
-
-2. **example_bulk_operations.py** - Bulk processing
-   - Merging multiple Excel files
-   - Splitting files by column values
-   - Converting between formats (XLS, XLSX, CSV)
-   - Find and replace operations
-   - Batch processing multiple files
-   - Consolidating sheets
-
-3. **example_reporting.py** - Report generation
-   - Creating basic formatted reports
-   - Generating summary reports
-   - Multi-section reports with multiple sheets
-   - Trend analysis reports
-   - Custom formatted executive reports
-
-### Running Examples
+## Command Reference
 
 ```bash
-# Run basic operations examples
-python example_basic_operations.py
-
-# Run bulk operations examples
-python example_bulk_operations.py
-
-# Run reporting examples
-python example_reporting.py
+python run_keywords.py <config>           # Run a YAML or Excel config
+python run_keywords.py --record <output>  # Record Excel actions
+python run_keywords.py --inspect --excel  # Inspect popup dialogs
+python run_keywords.py --keywords         # Print all keywords
+python run_keywords.py --create-template  # Generate sample configs
+python run_keywords.py --help             # Full help
 ```
 
-## Module Documentation
+---
 
-### ExcelAutomation Class
+## Supported Keywords (35)
 
-Main class for Excel operations.
+| Category | Keywords |
+|---|---|
+| **File** | `OPEN_FILE`, `SAVE_FILE`, `CLOSE_FILE`, `CONVERT_FILE` |
+| **Sheet** | `SELECT_SHEET`, `CREATE_SHEET`, `DELETE_SHEET`, `LIST_SHEETS` |
+| **Cell** | `READ_CELL`, `WRITE_CELL`, `READ_RANGE`, `WRITE_ROW`, `WRITE_COLUMN` |
+| **Formula/Style** | `ADD_FORMULA`, `STYLE_CELL`, `AUTO_SIZE` |
+| **Bulk** | `MERGE_FILES`, `SPLIT_FILE`, `FIND_REPLACE`, `TO_CSV` |
+| **Popup** | `POPUP_CLICK`, `POPUP_FILL`, `POPUP_SELECT`, `POPUP_CHECK`, `POPUP_UNCHECK`, `POPUP_SEND_KEYS` |
+| **Fallback** | `CLICK_AT`, `IMAGE_CLICK`, `WAIT_POPUP`, `SCREENSHOT`, `INSPECT_POPUP` |
+| **Control** | `SET_VARIABLE`, `LOG`, `WAIT`, `RUN_MACRO`, `GENERATE_REPORT` |
 
-**Key Methods:**
-
-- `load_workbook()` - Load Excel workbook
-- `save_workbook()` - Save changes to file
-- `create_sheet(sheet_name)` - Create new sheet
-- `select_sheet(sheet_name, sheet_index)` - Select active sheet
-- `write_data(row, col, value)` - Write to cell
-- `read_data(row, col)` - Read from cell
-- `write_row(row, data, start_col)` - Write row of data
-- `write_column(col, data, start_row)` - Write column of data
-- `read_range(start_row, start_col, end_row, end_col)` - Read cell range
-- `apply_style_xlsx(row, col, ...)` - Apply cell styling (XLSX only)
-- `auto_size_columns()` - Auto-resize columns
-- `add_formula(row, col, formula)` - Add Excel formula
-- `get_sheet_names()` - Get all sheet names
-- `delete_sheet(sheet_name)` - Delete a sheet
-
-### ExcelBulkOperations Class
-
-Static methods for bulk operations.
-
-**Key Methods:**
-
-- `merge_excel_files(file_paths, output_path)` - Merge multiple files
-- `split_excel_by_column(file_path, column_name, output_dir)` - Split file
-- `convert_xls_to_xlsx(xls_path, xlsx_path)` - Convert XLS to XLSX
-- `excel_to_csv(excel_path, csv_path)` - Convert to CSV
-- `find_and_replace(file_path, find_value, replace_value)` - Find/replace
-
-### ExcelReporter Class
-
-Generate formatted reports.
-
-**Key Methods:**
-
-- `create_report(data, title, include_summary)` - Create formatted report
-- `save_report()` - Save report to file
-
-## Cell Addressing
-
-All cell references use 1-based indexing (like Excel):
-- Row 1, Column 1 = Cell A1
-- Row 2, Column 3 = Cell C2
+---
 
 ## File Format Support
 
-| Format | Read | Write | Styling | Formulas |
-|--------|------|-------|---------|----------|
-| .xlsx  | ✓    | ✓     | ✓       | ✓        |
-| .xls   | ✓    | ✓     | Limited | Limited  |
+| Format | Read | Write | COM | Macros | Popups |
+|---|---|---|---|---|---|
+| `.xlsx` | openpyxl | openpyxl | Optional | No | If COM |
+| `.xls` | xlrd | xlwt | No | No | No |
+| `.xlsb` | pyxlsb | **COM** | **Required** | Yes | Yes |
+| `.xlsm` | openpyxl | **COM** | **Required** | Yes | Yes |
 
-**Note:** For full feature support, use `.xlsx` format. Legacy `.xls` files have limited styling and formula support.
+---
 
-## Common Use Cases
+## Learning Materials
 
-### 1. Data Migration
-```python
-# Read from old format and save to new format
-excel = ExcelAutomation("old_data.xls")
-excel.load_workbook()
-excel.select_sheet(sheet_index=0)
-data = excel.read_range(1, 1, 100, 10)
+See the [`learning/`](learning/README.md) folder for step-by-step tutorials:
 
-new_excel = ExcelAutomation("new_data.xlsx")
-new_excel.load_workbook()
-new_excel.select_sheet(sheet_index=0)
-for row_idx, row_data in enumerate(data, start=1):
-    new_excel.write_row(row_idx, row_data)
-new_excel.save_workbook()
-```
+1. **Getting Started** — Install, first run, create your first config
+2. **Keyword Reference** — Every keyword with parameters and examples
+3. **XLSB/XLSM Basics** — COM mode, macros, protected workbooks
+4. **Popup Handling** — Security dialogs, VB forms, coordinate/image fallbacks
+5. **Recording & Replay** — Record manual actions, edit config, replay
+6. **Business Scenarios** — 7 real-world automation examples
+7. **Troubleshooting** — Common errors and solutions
 
-### 2. Automated Report Generation
-```python
-# Generate daily report from database
-import pandas as pd
-from datetime import datetime
+---
 
-# Get data from database (example)
-data = pd.read_sql_query("SELECT * FROM sales WHERE date = CURRENT_DATE", connection)
+## Documentation
 
-# Generate report
-reporter = ExcelReporter(f'daily_report_{datetime.now().strftime("%Y%m%d")}.xlsx')
-reporter.create_report(data, title='Daily Sales Report', include_summary=True)
-reporter.save_report()
-```
+See the [`doc/`](doc/) folder:
 
-### 3. Batch Processing
-```python
-# Process all Excel files in a directory
-import os
-from excel_automation import ExcelAutomation
+| Document | Audience | Description |
+|---|---|---|
+| [USER_GUIDE.md](doc/USER_GUIDE.md) | End users | Step-by-step guide for common tasks |
+| [USER_MANUAL.md](doc/USER_MANUAL.md) | All users | Complete reference for every feature |
+| [TROUBLESHOOTING.md](doc/TROUBLESHOOTING.md) | All users | Symptom-based error diagnosis and fixes |
+| [ARCHITECTURE.md](doc/ARCHITECTURE.md) | Developers | System design, diagrams, module dependencies |
+| [API_REFERENCE.md](doc/API_REFERENCE.md) | Developers | Full API for every class, method, and function |
 
-for filename in os.listdir('input_files'):
-    if filename.endswith('.xlsx'):
-        excel = ExcelAutomation(os.path.join('input_files', filename))
-        excel.load_workbook()
-        excel.select_sheet(sheet_index=0)
-        
-        # Add processing timestamp
-        excel.write_data(1, 1, f"Processed: {datetime.now()}")
-        
-        # Save to output directory
-        output_path = os.path.join('output_files', filename)
-        excel.save_workbook()
-```
-
-## Troubleshooting
-
-### Issue: "No module named 'openpyxl'"
-**Solution:** Install requirements: `pip install -r requirements.txt`
-
-### Issue: Cannot read .xls files
-**Solution:** Ensure xlrd is installed with proper version: `pip install xlrd==2.0.1`
-
-### Issue: Styling not working
-**Solution:** Styling is only supported for .xlsx files. Convert your file first.
-
-### Issue: Formula not calculating
-**Solution:** Formulas are calculated when the file is opened in Excel, not by this library.
-
-## Advanced Features
-
-### Working with Formulas
-```python
-excel = ExcelAutomation("calculations.xlsx")
-excel.load_workbook()
-excel.select_sheet(sheet_index=0)
-
-# Add data
-excel.write_column(1, [100, 200, 300, 400, 500], start_row=2)
-
-# Add SUM formula
-excel.add_formula(7, 1, "=SUM(A2:A6)")
-
-# Add AVERAGE formula
-excel.add_formula(8, 1, "=AVERAGE(A2:A6)")
-
-excel.save_workbook()
-```
-
-### Custom Styling
-```python
-# Apply custom styling to headers
-for col in range(1, 6):
-    excel.apply_style_xlsx(
-        row=1, 
-        col=col,
-        font_name='Calibri',
-        font_size=12,
-        bold=True,
-        bg_color='366092',  # Dark blue
-        font_color='FFFFFF'  # White
-    )
-```
-
-## Performance Tips
-
-1. **Batch Operations**: Use `write_row()` and `write_column()` instead of multiple `write_data()` calls
-2. **Large Files**: For very large files, consider using pandas for initial processing
-3. **Format Choice**: Use `.xlsx` format for better performance and feature support
-4. **Memory Management**: Close workbooks when done to free memory
+---
 
 ## Requirements
 
 - Python 3.8+
-- openpyxl 3.1.2+
-- pandas 2.2.0+
-- xlrd 2.0.1+
-- xlwt 1.3.0+
-- xlutils 2.0.0+
+- Windows 10/11 (for COM automation)
+- Microsoft Excel (for `.xlsb`/`.xlsm` and popup handling)
 
 ## License
 
-This project is open source and available for educational and commercial use.
-
-## Contributing
-
-Feel free to extend this automation library with additional features:
-- Chart generation
-- Pivot table creation
-- Data validation
-- Conditional formatting
-- Advanced filtering
-
-## Support
-
-For issues or questions, please refer to the example files or check the inline documentation in `excel_automation.py`.
-
----
-
-**Happy Automating! 🚀**
+Open source — available for educational and commercial use.

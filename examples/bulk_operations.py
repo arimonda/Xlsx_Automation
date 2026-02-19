@@ -3,7 +3,7 @@ Example: Bulk Excel Operations
 Demonstrates merging, splitting, converting, and batch processing Excel files
 """
 
-from excel_automation import ExcelBulkOperations
+from xl_automation import ExcelBulkOperations
 import pandas as pd
 import os
 

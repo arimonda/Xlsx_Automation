@@ -3,7 +3,7 @@ Example: Basic Excel Operations
 Demonstrates basic reading, writing, and manipulating Excel files
 """
 
-from excel_automation import ExcelAutomation
+from xl_automation import ExcelAutomation
 import os
 
 def example_create_and_write_xlsx():
